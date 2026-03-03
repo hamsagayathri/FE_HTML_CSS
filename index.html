@@ -1,5 +1,326 @@
-<html>
-    <body>
-        <h1>Welcome to My Website</h1>
-        <p>This is a sample webpage.</p>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ecommerce Dashboard</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            color: white;
+            margin-bottom: 40px;
+        }
+
+        header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+
+        .content {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 30px;
+        }
+
+            
+        button {
+            width: 100%;
+            padding: 12px;
+            background: #667eea;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.3s ease;
+        }
+
+        button:hover {
+            background: #764ba2;
+        }
+
+        button:active {
+            transform: scale(0.98);
+        }
+
+        .products {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+        }
+
+        .products-section {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+        }
+
+        .products-section h2 {
+            color: #333;
+            margin-bottom: 20px;
+            font-size: 1.5em;
+        }
+
+        .products-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 20px;
+        }
+
+        .product-card {
+            background: #f8f9fa;
+            border: 1px solid #e0e0e0;
+            border-radius: 8px;
+            padding: 15px;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+        .product-card:hover {
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.1);
+            transform: translateY(-5px);
+        }
+
+        .product-card.empty {
+            grid-column: 1 / -1;
+            text-align: center;
+            padding: 40px;
+            color: #999;
+        }
+
+        .product-image {
+            width: 100%;
+            height: 180px;
+            background: #ddd;
+            border-radius: 5px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #999;
+            font-size: 14px;
+            margin-bottom: 15px;
+        }
+
+        .product-name {
+            font-size: 1.1em;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 8px;
+        }
+
+        .product-price {
+            font-size: 1.3em;
+            color: #667eea;
+            font-weight: 700;
+            margin-bottom: 10px;
+        }
+
+        .product-description {
+            font-size: 0.9em;
+            color: #666;
+            margin-bottom: 15px;
+            line-height: 1.4;
+        }
+
+        .product-actions {
+            display: flex;
+            gap: 10px;
+        }
+
+        .delete-btn {
+            flex: 1;
+            padding: 8px;
+            background: #ff6b6b;
+            font-size: 0.9em;
+            margin: 0;
+        }
+
+        .delete-btn:hover {
+            background: #ee5a52;
+        }
+
+        .clear-all-btn{
+            background: #ff6b6b;
+            margin-top: 20px;
+        }
+
+        .add-btn {
+            background: #667eea;
+            margin-top: 20px;
+        }
+
+        .add-btn:hover {
+            background: #764ba2;
+        }
+
+        .clear-all-btn:hover {
+            background: #ee5a52;
+        }
+
+        .product-count {
+            color: #667eea;
+            font-weight: 600;
+            margin-bottom: 15px;
+        }
+
+        @media (max-width: 768px) {
+            .content {
+                grid-template-columns: 1fr;
+            }
+
+            header h1 {
+                font-size: 1.8em;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🛍️ Ecommerce Dashboard</h1>
+            <p>Manage your products dynamically</p>
+        </header>
+
+        <div class="content">
+           
+            <!-- Products Display -->
+            <div class="products-section">                                                    
+                <h2>Products</h2>                   
+                <div class="product-count" id="productCount">Total: 0 products</div>
+                <div class="products-grid" id="productsGrid">
+                    <div class="product-card empty">
+                        <p>No products added yet. Add your first product!</p>
+                    </div>
+            </div>
+            <div class="products-grid">
+                    <button id="addBtn" class="add-btn">Add New Product</button>
+                    <button id="clearAllBtn" class="clear-all-btn" style="display: none;">Delete All Products</button>
+            </div>
+        </div>
+               
+
+               
+        </div>
+    </div>
+
+    <script>
+        // Product storage
+        let products = JSON.parse(localStorage.getItem('products')) || [];
+        const productNames = ["headphones1", "headphones2", "headphones3","headphones3","headphones2","headphones1"];
+        const productPrices = [10.00, 15.00, 20.0,  20.0, 15.00, 10.00];
+        const productImages = ["headphone1.png", "headphone2.png", "headphone3.png", "headphone3.png", "headphone2.png", "headphone1.png"];
+        const productDescriptions = ["Premium headphones with noise cancellation.", "Wireless headphones with long battery life.", "Over-ear headphones with superior sound quality.", "Over-ear headphones with superior sound quality.", "Wireless headphones with long battery life.", "Premium headphones with noise cancellation."];
+
+        // Get DOM elements
+        const productsGrid = document.getElementById('productsGrid');
+        const productCount = document.getElementById('productCount');
+        const clearAllBtn = document.getElementById('clearAllBtn');
+        const addBtn = document.getElementById('addBtn');
+        
+        let index = 0;
+         // Add new product
+        addBtn.addEventListener('click', function() {
+
+            index = Math.floor(Math.random() * 6); // Random index between 0 and 5
+
+            // Create product object
+            const product = {
+                id: Date.now(),
+                imageurl:productImages[index],
+                name: productNames[index],
+                price:productPrices[index],
+                description: productDescriptions[index]
+            };
+            // Add to products array
+            products.push(product);
+            // Save to localStorage
+            localStorage.setItem('products', JSON.stringify(products));
+
+            // Update display
+            displayProducts();
+        });
+        // Display all products
+        function displayProducts() {
+            // Clear grid
+            productsGrid.innerHTML = '';
+
+            if (products.length === 0) {
+                productsGrid.innerHTML = '<div class="product-card empty"><p>No products added yet. Add your first product!</p></div>';
+                clearAllBtn.style.display = 'none';
+                productCount.textContent = 'Total: 0 products';
+                return;
+            }
+
+            // Display each product
+            products.forEach(product => {
+                const productCard = document.createElement('div');
+                productCard.className = 'product-card';
+                productCard.innerHTML = `
+                    <div class="product-image"><img src="${product.imageurl}" alt="${product.imageurl}" width="230" height="170"> </div>
+                    <div class="product-name">${escapeHtml(product.name)}</div>
+                    <div class="product-price">$${product.price.toFixed(2)}</div>
+                    <div class="product-description">${escapeHtml(product.description)}</div>
+                    <div class="product-actions">
+                        <button class="delete-btn" onclick="deleteProduct(${product.id})">Delete</button>
+                    </div>
+                `;
+                productsGrid.appendChild(productCard);
+            });
+
+            // Update count
+            productCount.textContent = `Total: ${products.length} product${products.length !== 1 ? 's' : ''}`;
+
+            // Show clear all button
+            clearAllBtn.style.display = 'block';
+        }
+
+        // Delete single product
+        function deleteProduct(id) {
+            products = products.filter(product => product.id !== id);
+            localStorage.setItem('products', JSON.stringify(products));
+            displayProducts();
+        }
+
+        // Clear all products
+        clearAllBtn.addEventListener('click', function() {
+            if (confirm('Are you sure you want to delete all products? This action cannot be undone.')) {
+                products = [];
+                localStorage.setItem('products', JSON.stringify(products));
+                displayProducts();
+            }
+        });
+
+       
+        // Escape HTML to prevent XSS
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        // Initial display
+        displayProducts();
+    </script>
+</body>
 </html>
